@@ -10,6 +10,8 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
+import 'place_search_service.dart';
+
 class LocationService {
   /// Verifica se o serviço de localização está habilitado e se as permissões
   /// foram concedidas. Solicita a permissão quando necessário.
@@ -54,9 +56,13 @@ class LocationService {
   Future<String> getAddressFromPosition(Position position) async {
     // Na web o geocoding nativo não funciona — retornamos as coordenadas
     // formatadas como endereço provisório.
-    if (kIsWeb) {
-      return 'Lat: ${position.latitude.toStringAsFixed(5)}, '
-          'Lng: ${position.longitude.toStringAsFixed(5)}';
+    // Web e Windows não têm geocoding nativo: usa o OpenStreetMap.
+    if (kIsWeb || defaultTargetPlatform == TargetPlatform.windows) {
+      final address = await PlaceSearchService()
+          .reverse(position.latitude, position.longitude);
+      return address ??
+          '${position.latitude.toStringAsFixed(5)}, '
+              '${position.longitude.toStringAsFixed(5)}';
     }
 
     try {
@@ -93,5 +99,16 @@ class LocationService {
     final position = await getCurrentPosition();
     return getAddressFromPosition(position);
   }
-}
 
+  /// Localização atual com endereço e coordenadas.
+  Future<PlaceSuggestion> getCurrentPlace() async {
+    final position = await getCurrentPosition();
+    final address = await getAddressFromPosition(position);
+    return PlaceSuggestion(
+      name: address,
+      address: '',
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
+  }
+}

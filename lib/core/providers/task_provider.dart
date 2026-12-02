@@ -27,6 +27,12 @@ class TaskProvider extends ChangeNotifier {
   List<TaskModel> get pendingTasks => _tasks.where((t) => !t.isCompleted).toList();
   List<TaskModel> get completedTasks => _tasks.where((t) => t.isCompleted).toList();
 
+  /// Tarefas cujo prazo cai no dia informado (pendentes e concluídas).
+  List<TaskModel> getTasksForDay(DateTime day) => _tasks.where((t) {
+        final d = t.deadline;
+        return d != null && d.year == day.year && d.month == day.month && d.day == day.day;
+      }).toList();
+
   void _onConnectivityChanged() {
     if (_connectivity.isOnline) loadTasks();
     notifyListeners();

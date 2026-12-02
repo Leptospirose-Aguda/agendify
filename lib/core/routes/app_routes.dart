@@ -14,6 +14,7 @@ abstract final class AppRoutes {
   static const home = '/home';
   static const newEvent = '/events/new';
   static const eventDetails = '/events/details';
+  static const editEvent = '/events/edit';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -46,8 +47,11 @@ abstract final class AppRoutes {
         );
 
       case newEvent:
+      case editEvent:
         return MaterialPageRoute(
-          builder: (_) => const EventFormScreen(),
+          builder: (_) => EventFormScreen(
+            initialEvent: settings.arguments as EventModel?,
+          ),
           settings: settings,
         );
 
